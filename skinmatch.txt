@@ -1,0 +1,37 @@
+import streamlit as st
+import numpy as np
+from PIL import Image
+
+st.set_page_config(page_title="AI Skin Match", page_icon="🌸")
+st.markdown("<h1 style='text-align: center; color: #D81B60;'>🌸 AI SKIN MATCH 🌸</h1>", unsafe_allow_html=True)
+
+# فتح كاميرا الجوال
+img_file = st.camera_input("التقطي صورة واضحة لوجهك")
+
+def get_tarte_shade(undertone, brightness):
+    if undertone == "Warm":
+        if brightness > 170: return "12W Fair Sand"
+        return "22W Light Sand"
+    elif undertone == "Cool":
+        if brightness > 170: return "12B Fair Beige"
+        return "20B Light"
+    else:
+        return "12N Fair Neutral"
+
+if img_file is not None:
+    img = Image.open(img_file)
+    img_array = np.array(img)
+    avg_color = np.mean(img_array, axis=(0, 1))
+    r, g, b = avg_color[0], avg_color[1], avg_color[2]
+    brightness = np.mean(img_array)
+
+    if abs(r - b) < 15:
+        res, color_hex = "Neutral | محايد ✨", "#2E7D32"
+    elif r > b:
+        res, color_hex = "Warm | دافئ ☀️", "#E65100"
+    else:
+        res, color_hex = "Cool | بارد ❄️", "#1565C0"
+
+    shade = get_tarte_shade(res.split(' ')[0], brightness)
+    st.markdown(f"### النتيجة: <span style='color:{color_hex}'>{res}</span>", unsafe_allow_html=True)
+    st.success(f"💄 درجة كونسيلر تارت المقترحة: {shade}")
